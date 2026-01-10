@@ -1,0 +1,41 @@
+services:
+
+  shortener:
+    container_name: shortener
+    hostname: shortener
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DN_POSTGRES_USER: ${DN_POSTGRES_USER}
+      DN_POSTGRES_PASSWORD: ${DN_POSTGRES_PASSWORD}
+    networks:
+      - shortener-network
+    depends_on:
+      - postgres
+    ports:
+      - "8080:8080"
+
+  postgres:
+    image: postgres:16.2-alpine3.19
+    hostname: postgres
+    container_name: postgres
+    restart: always
+    networks:
+      - shortener-network
+    environment:
+      POSTGRES_USER: ${DN_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${DN_POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+#    volumes:
+#      - postgres-volume:/var/lib/postgresql/data/
+
+networks:
+  shortener-network:
+    name: shortener-network
+
+volumes:
+  postgres-volume:
